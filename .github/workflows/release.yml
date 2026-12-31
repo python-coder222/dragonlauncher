@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*.*.*']
+    branches: [main]
   workflow_dispatch: # qo'lda sinash uchun (release chiqarmaydi)
 
 jobs:
@@ -66,9 +66,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: launcher/package-lock.json
-      - name: Teg va package.json versiyasi mosligi
-        if: github.ref_type == 'tag'
-        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm version 1.1.${{ github.run_number }} --no-git-tag-version
       - run: npm ci
       - run: npm run build
       - run: >
@@ -88,7 +86,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.ref_type == 'tag'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -98,6 +96,6 @@ jobs:
           pattern: '*-latest'
           path: out
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+      - run: gh release create "v1.1.$GITHUB_RUN_NUMBER" out/* --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "v1.1.$GITHUB_RUN_NUMBER" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

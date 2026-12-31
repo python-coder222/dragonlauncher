@@ -37,7 +37,9 @@ public class ModMenuScreen extends Screen {
         addDrawableChild(new Card(l, y + 72, "Koordinatalar", () -> DragonWorldClient.showCoords,
                 () -> DragonWorldClient.showCoords = !DragonWorldClient.showCoords));
 
-        addDrawableChild(new Card(px + 90, py + H - 38, "Saqlash va yopish", null, this::close));
+        addDrawableChild(new Card(px + 6, py + H - 38, "O'rnatilgan modlar", null,
+                () -> client.setScreen(new ModsScreen(this))));
+        addDrawableChild(new Card(px + 174, py + H - 38, "Saqlash va yopish", null, this::close));
     }
 
     private static void rounded(DrawContext ctx, int x, int y, int w, int h, int color) {

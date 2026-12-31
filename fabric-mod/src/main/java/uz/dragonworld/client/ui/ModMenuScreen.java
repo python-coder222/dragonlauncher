@@ -2,20 +2,19 @@ package uz.dragonworld.client.ui;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.text.Text;
 import uz.dragonworld.client.DragonWorldClient;
 
-/**
- * Custom DragonWorld Violet Glassmorphism Mod Menu
- * Opened in-game by pressing RIGHT SHIFT.
- */
-public class ModMenuScreen extends Screen {
-    private static final int PANEL_W = 360;
-    private static final int PANEL_H = 278;
+import java.util.function.BooleanSupplier;
 
-    private int panelX;
-    private int panelY;
+/** DragonWorld mod menyusi (Right Shift). */
+public class ModMenuScreen extends Screen {
+    private static final int W = 340;
+    private static final int H = 220;
+    private int px;
+    private int py;
 
     public ModMenuScreen() {
         super(Text.literal("DragonWorld Client"));
@@ -23,117 +22,96 @@ public class ModMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        this.panelX = (this.width - PANEL_W) / 2;
-        this.panelY = (this.height - PANEL_H) / 2;
+        px = (width - W) / 2;
+        py = (height - H) / 2;
+        int l = px + 16, r = px + 174, y = py + 46;
 
-        int leftX = panelX + 22;
-        int rightX = panelX + 188;
-        int btnW = 150;
-        int btnH = 26;
-        int startY = panelY + 66;
-        int gapY = 38;
+        addDrawableChild(new Card(l, y, "FPS", () -> DragonWorldClient.showFps,
+                () -> DragonWorldClient.showFps = !DragonWorldClient.showFps));
+        addDrawableChild(new Card(r, y, "Tugmalar", () -> DragonWorldClient.showKeystrokes,
+                () -> DragonWorldClient.showKeystrokes = !DragonWorldClient.showKeystrokes));
+        addDrawableChild(new Card(l, y + 36, "CPS", () -> DragonWorldClient.showCps,
+                () -> DragonWorldClient.showCps = !DragonWorldClient.showCps));
+        addDrawableChild(new Card(r, y + 36, "Ping", () -> DragonWorldClient.showPing,
+                () -> DragonWorldClient.showPing = !DragonWorldClient.showPing));
+        addDrawableChild(new Card(l, y + 72, "Koordinatalar", () -> DragonWorldClient.showCoords,
+                () -> DragonWorldClient.showCoords = !DragonWorldClient.showCoords));
 
-        this.addDrawableChild(ButtonWidget.builder(
-                toggleText("FPS Counter", DragonWorldClient.showFps),
-                btn -> {
-                    DragonWorldClient.showFps = !DragonWorldClient.showFps;
-                    btn.setMessage(toggleText("FPS Counter", DragonWorldClient.showFps));
-                    DragonWorldClient.saveConfig();
-                }
-        ).dimensions(leftX, startY, btnW, btnH).build());
-
-        this.addDrawableChild(ButtonWidget.builder(
-                toggleText("Keystrokes", DragonWorldClient.showKeystrokes),
-                btn -> {
-                    DragonWorldClient.showKeystrokes = !DragonWorldClient.showKeystrokes;
-                    btn.setMessage(toggleText("Keystrokes", DragonWorldClient.showKeystrokes));
-                    DragonWorldClient.saveConfig();
-                }
-        ).dimensions(rightX, startY, btnW, btnH).build());
-
-        this.addDrawableChild(ButtonWidget.builder(
-                toggleText("CPS Counter", DragonWorldClient.showCps),
-                btn -> {
-                    DragonWorldClient.showCps = !DragonWorldClient.showCps;
-                    btn.setMessage(toggleText("CPS Counter", DragonWorldClient.showCps));
-                    DragonWorldClient.saveConfig();
-                }
-        ).dimensions(leftX, startY + gapY, btnW, btnH).build());
-
-        this.addDrawableChild(ButtonWidget.builder(
-                toggleText("Ping Display", DragonWorldClient.showPing),
-                btn -> {
-                    DragonWorldClient.showPing = !DragonWorldClient.showPing;
-                    btn.setMessage(toggleText("Ping Display", DragonWorldClient.showPing));
-                    DragonWorldClient.saveConfig();
-                }
-        ).dimensions(rightX, startY + gapY, btnW, btnH).build());
-
-        this.addDrawableChild(ButtonWidget.builder(
-                toggleText("Coordinates", DragonWorldClient.showCoords),
-                btn -> {
-                    DragonWorldClient.showCoords = !DragonWorldClient.showCoords;
-                    btn.setMessage(toggleText("Coordinates", DragonWorldClient.showCoords));
-                    DragonWorldClient.saveConfig();
-                }
-        ).dimensions(leftX, startY + gapY * 2, btnW, btnH).build());
-
-        // Done / Close button
-        this.addDrawableChild(ButtonWidget.builder(
-                Text.literal("§dSaqlash va yopish"),
-                btn -> this.close()
-        ).dimensions(panelX + 100, panelY + PANEL_H - 42, 160, 26).build());
+        addDrawableChild(new Card(px + 90, py + H - 38, "Saqlash va yopish", null, this::close));
     }
 
-    private Text toggleText(String name, boolean enabled) {
-        return Text.literal((enabled ? "§a● §f" : "§7○ §8") + name);
+    private static void rounded(DrawContext ctx, int x, int y, int w, int h, int color) {
+        int[] inset = {5, 3, 2, 1, 1};
+        int n = inset.length;
+        for (int i = 0; i < n; i++) {
+            ctx.fill(x + inset[i], y + i, x + w - inset[i], y + i + 1, color);
+            ctx.fill(x + inset[i], y + h - 1 - i, x + w - inset[i], y + h - i, color);
+        }
+        ctx.fill(x, y + n, x + w, y + h - n, color);
+    }
+
+    // Panel fon bilan birga chiziladi, shuning uchun xiralashmaydi
+    @Override
+    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        super.renderBackground(ctx, mouseX, mouseY, delta);
+        rounded(ctx, px - 1, py - 1, W + 2, H + 2, 0xFF5B3FA8);
+        rounded(ctx, px, py, W, H, 0xF5100C1F);
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Dark violet translucent backdrop
-        ctx.fillGradient(0, 0, this.width, this.height, 0xA806050C, 0xC8140A26);
-
-        // Glassmorphism Panel
-        ctx.fill(panelX, panelY, panelX + PANEL_W, panelY + PANEL_H, 0xDC0E0B1D);
-        // Subtle top violet accent gradient bar
-        ctx.fillGradient(panelX, panelY, panelX + PANEL_W, panelY + 3, 0xFF8B5CF6, 0xFFE879F9);
-        // Outer crystal border
-        ctx.drawBorder(panelX, panelY, PANEL_W, PANEL_H, 0x88A78BFA);
-
-        // Header Title
-        ctx.drawCenteredTextWithShadow(
-                this.textRenderer,
-                "§d§lDragon§5§lWorld §fClient  §7•  HUD Mod Menu",
-                this.width / 2,
-                panelY + 18,
-                0xFFFFFFFF
-        );
-        ctx.drawCenteredTextWithShadow(
-                this.textRenderer,
-                "§7Sozlamalar avtomatik saqlanadi • §dRight Shift §7yoki §dESC",
-                this.width / 2,
-                panelY + 34,
-                0xFFA78BFA
-        );
-
-        // Divider line
-        ctx.fill(panelX + 20, panelY + 50, panelX + PANEL_W - 20, panelY + 51, 0x33C4B5FD);
-
-        // Footer hint about optimization mods
-        ctx.drawCenteredTextWithShadow(
-                this.textRenderer,
-                "§7Optimizatsiya: §bSodium §8• §bLithium §8• §bFerriteCore §8• §bEntity Culling",
-                this.width / 2,
-                panelY + PANEL_H - 64,
-                0xFF94A3B8
-        );
-
         super.render(ctx, mouseX, mouseY, delta);
+        ctx.drawCenteredTextWithShadow(textRenderer, "§d§lDragon§5§lWorld §fClient",
+                width / 2, py + 14, 0xFFFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, "§7Right Shift yoki ESC",
+                width / 2, py + 28, 0xFFFFFFFF);
     }
 
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    private class Card extends PressableWidget {
+        private final BooleanSupplier state; // null bo'lsa oddiy tugma
+        private final Runnable action;
+
+        Card(int x, int y, String label, BooleanSupplier state, Runnable action) {
+            super(x, y, state == null ? 160 : 150, 30, Text.literal(label));
+            this.state = state;
+            this.action = action;
+        }
+
+        @Override
+        public void onPress() {
+            action.run();
+            if (state != null) DragonWorldClient.saveConfig();
+        }
+
+        @Override
+        protected void renderWidget(DrawContext ctx, int mouseX, int mouseY, float delta) {
+            int x = getX(), y = getY();
+            boolean hot = isSelected();
+            boolean on = state != null && state.getAsBoolean();
+            rounded(ctx, x, y, width, height, hot ? 0xFFE879F9 : 0xFF3A2D63);
+            rounded(ctx, x + 1, y + 1, width - 2, height - 2,
+                    state == null ? 0xFF7C3AED : hot ? 0xFF2A2148 : 0xFF1B1533);
+
+            if (state == null) {
+                ctx.drawCenteredTextWithShadow(textRenderer, getMessage(),
+                        x + width / 2, y + 11, 0xFFFFFFFF);
+                return;
+            }
+            ctx.drawTextWithShadow(textRenderer, getMessage(), x + 12, y + 11,
+                    on ? 0xFFFFFFFF : 0xFF8B86A3);
+            int sx = x + width - 36;
+            rounded(ctx, sx, y + 9, 24, 12, on ? 0xFF8B5CF6 : 0xFF4B4763);
+            rounded(ctx, on ? sx + 13 : sx + 1, y + 10, 10, 10, 0xFFFFFFFF);
+        }
+
+        @Override
+        protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+            appendDefaultNarrations(builder);
+        }
     }
 }

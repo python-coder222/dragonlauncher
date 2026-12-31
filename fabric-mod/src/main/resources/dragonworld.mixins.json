@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "uz.dragonworld.client.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "client": ["MultiplayerScreenMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

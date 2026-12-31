@@ -1,0 +1,114 @@
+{
+  "name": "dragonlauncher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DragonLauncher — Official DragonWorld Minecraft Java Launcher (dragonworld.uz)",
+  "author": "DragonWorld Team <masdubek21@gmail.com>",
+  "homepage": "https://dragonworld.uz",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev:vite": "vite",
+    "dev:electron": "wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .",
+    "dev": "concurrently \"npm run dev:vite\" \"npm run dev:electron\"",
+    "build": "vite build",
+    "dist:linux": "npm run build && electron-builder --linux deb --publish never",
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist:all": "npm run build && electron-builder --linux deb --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^0.468.0",
+    "minecraft-launcher-core": "^3.18.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "skinview3d": "^3.4.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.0.7",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "uz.dragonworld.launcher",
+    "productName": "DragonLauncher",
+    "copyright": "Copyright © 2026 DragonWorld",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "build/dragonworld-client-*.jar",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "DragonLauncher-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DragonLauncher",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "dragonlauncher",
+      "icon": "build/icons",
+      "category": "Game",
+      "desktop": {
+        "Name": "DragonLauncher",
+        "Comment": "DragonLauncher — Official DragonWorld Minecraft Java Launcher"
+      },
+      "maintainer": "DragonWorld Team <masdubek21@gmail.com>",
+      "synopsis": "DragonLauncher — Official DragonWorld Minecraft Java Launcher",
+      "artifactName": "dragonlauncher_${version}_${arch}.${ext}"
+    },
+    "deb": {
+      "priority": "optional",
+      "afterInstall": "build/linux-after-install.sh",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    }
+  }
+}

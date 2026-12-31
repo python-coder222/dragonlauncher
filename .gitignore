@@ -1,0 +1,12 @@
+node_modules/
+release/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.blockmap
+.gradle/
+
+# launcher/build — bu natija emas, ikonkalar va installer resurslari (CI uchun kerak)
+!launcher/build/

@@ -1,0 +1,38 @@
+plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = '1.0.0'
+group = 'uz.dragonworld'
+
+base {
+    archivesName = 'dragonworld-client'
+}
+
+sourceSets.main.java.srcDir "src/compat/${project.compat}/java"
+
+processResources {
+    def props = [mc_range: project.mc_range, java_version: project.java_version]
+    inputs.properties(props)
+    filesMatching(['fabric.mod.json', 'dragonworld.mixins.json']) { expand(props) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = project.java_version as int
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+java {
+    withSourcesJar()
+}

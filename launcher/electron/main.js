@@ -95,7 +95,15 @@ ipcMain.handle('auth:google', (_event, url) => new Promise((resolve, reject) => 
     if (u.pathname !== '/callback') { res.writeHead(404); return res.end(); }
     const code = u.searchParams.get('code');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close' });
-    res.end(code ? '<h2>Tayyor! Launcherga qayting.</h2>' : '<h2>Kirish bekor qilindi.</h2>');
+    const title = code ? 'Muvaffaqiyatli kirdingiz!' : 'Kirish bekor qilindi';
+    const text = code ? 'Bu oynani yopib, launcherga qayting.' : 'Launcherga qaytib, qayta urinib ko\'ring.';
+    res.end(`<!doctype html><meta charset="utf-8"><title>DragonLauncher</title>
+<style>body{margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(circle at top,#2a1a52,#0b0814 70%);font-family:system-ui,sans-serif;color:#fff}
+div{text-align:center;padding:48px 56px;border-radius:24px;background:#140f26;border:1px solid #5b3fa8;box-shadow:0 20px 60px #7c3aed55;animation:in .5s ease-out}
+b{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 20px;border-radius:50%;background:${code ? '#7c3aed' : '#dc2626'};font-size:36px}
+h1{margin:0 0 8px;font-size:24px}p{margin:0;color:#b9b2d6}small{display:block;margin-top:24px;color:#a78bfa;font-weight:700}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}</style>
+<div><b>${code ? '✓' : '✕'}</b><h1>${title}</h1><p>${text}</p><small>DragonWorld</small></div>`);
     done();
     if (!code) return reject(new Error('Google orqali kirish bekor qilindi.'));
     mainWindow?.show();

@@ -155,7 +155,13 @@ export const api = {
     return { url: data.url };
   },
 
-  me: async (token) => {
+  me: async (savedToken) => {
+    // Saqlangan token tez eskiradi; getSession uni refresh token bilan yangilaydi
+    const { data: current, error: refreshError } = await supabase.auth.getSession();
+    if (refreshError?.name === 'AuthRetryableFetchError') {
+      throw Object.assign(new Error('Internet bilan aloqa yo\'q.'), { offline: true });
+    }
+    const token = current?.session?.access_token || savedToken;
     if (token) {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData?.session) {
@@ -163,6 +169,9 @@ export const api = {
       }
     }
     const { data: userData, error } = await supabase.auth.getUser(token || undefined);
+    if (error?.name === 'AuthRetryableFetchError') {
+      throw Object.assign(new Error('Internet bilan aloqa yo\'q.'), { offline: true });
+    }
     if (error || !userData?.user) throw new Error('Avtorizatsiya muddati tugagan.');
     const profile = await ensureUserProfile(userData.user);
     return { profile };

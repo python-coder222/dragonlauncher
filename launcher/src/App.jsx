@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { supabase } from './lib/supabaseClient';
 import {
   Play,
   Home,
@@ -233,6 +234,17 @@ export default function App() {
     }
   }, []);
 
+  // Supabase tokenni yangilaganda saqlangan sessiyani ham yangilaymiz
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event !== 'TOKEN_REFRESHED' || !s) return;
+      const next = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at };
+      localStorage.setItem(STORAGE_SESSION, JSON.stringify(next));
+      setSession(next);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
   useEffect(() => {
     api.versions()
       .then((manifest) => setAllVersions(manifest?.versions || []))
@@ -307,7 +319,8 @@ export default function App() {
           api.adminUsers(session.access_token).then((u) => setAdminUsers(u.users || [])).catch(() => {});
         }
       })
-      .catch(() => {
+      .catch((e) => {
+        if (e?.offline) return; // internet yo'q bo'lsa akkauntdan chiqarmaymiz
         localStorage.removeItem(STORAGE_SESSION);
         setSession(null);
       });

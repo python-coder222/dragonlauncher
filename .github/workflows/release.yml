@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'backend/**']
   workflow_dispatch: # qo'lda sinash uchun (release chiqarmaydi)
 
 jobs:

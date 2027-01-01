@@ -2,14 +2,18 @@ import { supabase } from './supabaseClient.js';
 
 const SERVER_IP = 'dragonworld.uz';
 
+// email ustuni himoyalangan, shuning uchun '*' ishlatilmaydi
+const PROFILE_COLS =
+  'id, launcher_id, nickname, nickname_locked, role, avatar_url, status, current_server, current_version, last_seen, created_at';
+
 async function ensureUserProfile(authUser, preferredNickname = null) {
   const { data: existing } = await supabase
     .from('profiles')
-    .select('*')
+    .select(PROFILE_COLS)
     .eq('id', authUser.id)
     .maybeSingle();
 
-  if (existing) return existing;
+  if (existing) return { ...existing, email: authUser.email };
 
   const nick = preferredNickname || authUser.user_metadata?.nickname || null;
   const { data: created, error } = await supabase
@@ -24,11 +28,11 @@ async function ensureUserProfile(authUser, preferredNickname = null) {
       status: 'online',
       last_seen: new Date().toISOString(),
     })
-    .select()
+    .select(PROFILE_COLS)
     .single();
 
   if (error) throw new Error(error.message);
-  return created;
+  return { ...created, email: authUser.email };
 }
 
 export const api = {
@@ -211,11 +215,11 @@ export const api = {
       .from('profiles')
       .update({ nickname: clean, nickname_locked: true })
       .eq('id', uid)
-      .select()
+      .select(PROFILE_COLS)
       .single();
 
     if (error) throw new Error('Bu nickname band yoki saqlashda xatolik.');
-    return { profile: updated };
+    return { profile: { ...updated, email: userData.user.email } };
   },
 
   updatePresence: async (_token, payload) => {
@@ -232,9 +236,9 @@ export const api = {
         last_seen: new Date().toISOString(),
       })
       .eq('id', uid)
-      .select()
+      .select(PROFILE_COLS)
       .maybeSingle();
-    return { profile: updated };
+    return { profile: updated && { ...updated, email: userData.user.email } };
   },
 
   // Friends (direct Supabase + RLS)
@@ -347,7 +351,7 @@ export const api = {
   createNews: async (_token, payload) => {
     const { data: userData } = await supabase.auth.getUser();
     const uid = userData?.user?.id;
-    const { data: prof } = await supabase.from('profiles').select('nickname, email').eq('id', uid).maybeSingle();
+    const { data: prof } = await supabase.from('profiles').select('nickname').eq('id', uid).maybeSingle();
     const { data, error } = await supabase
       .from('news')
       .insert({
@@ -357,7 +361,7 @@ export const api = {
         tag: String(payload.tag || 'Yangilik').trim().slice(0, 32),
         pinned: Boolean(payload.pinned),
         author_id: uid,
-        author_name: prof?.nickname || prof?.email || 'DragonWorld Team',
+        author_name: prof?.nickname || 'DragonWorld Team',
       })
       .select()
       .single();
@@ -373,46 +377,40 @@ export const api = {
 
   // Admin / Owner management (protected by RLS)
   adminUsers: async () => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id, launcher_id, email, nickname, nickname_locked, role, status, current_server, last_seen, created_at')
-      .order('created_at', { ascending: false })
-      .limit(200);
+    const { data, error } = await supabase.rpc('staff_list_users');
     if (error) throw new Error(error.message);
     return { users: data || [] };
   },
 
   promoteAdmin: async (_token, email) => {
-    const { data: target } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('email', String(email || '').trim().toLowerCase())
-      .maybeSingle();
+    const { data: found } = await supabase.rpc('staff_list_users', {
+      p_email: String(email || '').trim(),
+    });
+    const target = found?.[0];
     if (!target) throw new Error('Foydalanuvchi topilmadi. Avval launcherdan kirsin.');
     if (target.role === 'OWNER') throw new Error('Owner rolini o\'zgartirib bo\'lmaydi.');
     const { data, error } = await supabase
       .from('profiles')
       .update({ role: 'ADMIN' })
       .eq('id', target.id)
-      .select()
+      .select(PROFILE_COLS)
       .single();
     if (error) throw new Error(error.message);
     return { user: data };
   },
 
   demoteAdmin: async (_token, email) => {
-    const { data: target } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('email', String(email || '').trim().toLowerCase())
-      .maybeSingle();
+    const { data: found } = await supabase.rpc('staff_list_users', {
+      p_email: String(email || '').trim(),
+    });
+    const target = found?.[0];
     if (!target) throw new Error('Foydalanuvchi topilmadi.');
     if (target.role === 'OWNER') throw new Error('Owner rolini o\'zgartirib bo\'lmaydi.');
     const { data, error } = await supabase
       .from('profiles')
       .update({ role: 'USER' })
       .eq('id', target.id)
-      .select()
+      .select(PROFILE_COLS)
       .single();
     if (error) throw new Error(error.message);
     return { user: data };

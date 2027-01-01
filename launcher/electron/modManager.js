@@ -236,8 +236,9 @@ async function syncModrinthMods(gameRoot, mcVersion, hudConfig = {}, onStatus, o
 /**
  * Search Modrinth projects live filtered to Fabric + selected Minecraft version.
  */
-async function searchModrinth(query, mcVersion) {
-  const facets = [['project_type:mod'], ['categories:fabric']];
+async function searchModrinth(query, mcVersion, type = 'mod') {
+  const pack = type === 'resourcepack';
+  const facets = pack ? [['project_type:resourcepack']] : [['project_type:mod'], ['categories:fabric']];
   if (mcVersion) facets.push([`versions:${mcVersion}`]);
   const params = new URLSearchParams({
     query: query || '',
@@ -260,17 +261,18 @@ async function searchModrinth(query, mcVersion) {
 /**
  * Install a single Modrinth mod by slug/projectId into <gameRoot>/mods/.
  */
-async function installModrinthMod(gameRoot, slugOrId, mcVersion, title = slugOrId, onStatus) {
-  const modsDir = path.join(gameRoot, 'mods');
+async function installModrinthMod(gameRoot, slugOrId, mcVersion, title = slugOrId, onStatus, type = 'mod') {
+  const pack = type === 'resourcepack';
+  const modsDir = path.join(gameRoot, pack ? 'resourcepacks' : 'mods');
   ensureDir(modsDir);
 
-  const loadersParam = encodeURIComponent(JSON.stringify(['fabric']));
+  const loadersParam = encodeURIComponent(JSON.stringify([pack ? 'minecraft' : 'fabric']));
   const gvParam = encodeURIComponent(JSON.stringify([mcVersion]));
   const versions = await fetchJson(
     `https://api.modrinth.com/v2/project/${encodeURIComponent(slugOrId)}/version?loaders=${loadersParam}&game_versions=${gvParam}`
   );
   if (!Array.isArray(versions) || versions.length === 0) {
-    throw new Error(`${title} uchun ${mcVersion} (Fabric) versiyasi topilmadi.`);
+    throw new Error(`${title} uchun ${mcVersion} versiyasi topilmadi.`);
   }
   const ver = versions[0];
   const file = ver.files?.find((f) => f.primary) || ver.files?.[0];
@@ -307,7 +309,6 @@ async function installModrinthMod(gameRoot, slugOrId, mcVersion, title = slugOrI
  */
 function listInstalledMods(gameRoot) {
   const modsDir = path.join(gameRoot, 'mods');
-  if (!fs.existsSync(modsDir)) return [];
   const manifestPath = path.join(gameRoot, 'config', 'dragonworld-mods-manifest.json');
   let manifest = {};
   if (fs.existsSync(manifestPath)) {
@@ -319,16 +320,19 @@ function listInstalledMods(gameRoot) {
     if (meta?.filename) byFile[meta.filename] = { slug, ...meta };
   }
 
-  return fs
-    .readdirSync(modsDir)
-    .filter((f) => f.endsWith('.jar'))
+  return [['mods', '.jar'], ['resourcepacks', '.zip']]
+    .flatMap(([folder, ext]) => {
+      const dir = path.join(gameRoot, folder);
+      return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(ext)) : [];
+    })
     .map((filename) => {
-      const stat = fs.statSync(path.join(modsDir, filename));
+      const folder = filename.endsWith('.zip') ? 'resourcepacks' : 'mods';
+      const stat = fs.statSync(path.join(gameRoot, folder, filename));
       const meta = byFile[filename] || {};
       return {
         filename,
         slug: meta.slug || null,
-        title: meta.title || filename.replace(/\.jar$/i, ''),
+        title: meta.title || filename.replace(/\.(jar|zip)$/i, ''),
         version: meta.version || null,
         sizeKb: Math.max(1, Math.round(stat.size / 1024)),
       };
@@ -341,10 +345,10 @@ function listInstalledMods(gameRoot) {
  */
 function removeInstalledMod(gameRoot, filename) {
   const safeName = path.basename(String(filename || ''));
-  if (!safeName.endsWith('.jar')) {
+  if (!/\.(jar|zip)$/.test(safeName)) {
     throw new Error('Noto\'g\'ri fayl nomi.');
   }
-  const fullPath = path.join(gameRoot, 'mods', safeName);
+  const fullPath = path.join(gameRoot, safeName.endsWith('.zip') ? 'resourcepacks' : 'mods', safeName);
   if (fs.existsSync(fullPath)) {
     fs.unlinkSync(fullPath);
   }

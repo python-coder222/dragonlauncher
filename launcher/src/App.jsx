@@ -171,6 +171,7 @@ export default function App() {
   const [modSyncing, setModSyncing] = useState(false);
   const [modSyncResult, setModSyncResult] = useState(null);
   const [modrinthQuery, setModrinthQuery] = useState('');
+  const [modrinthType, setModrinthType] = useState('mod');
   const [modrinthResults, setModrinthResults] = useState([]);
   const [modrinthLoading, setModrinthLoading] = useState(false);
   const [installingSlug, setInstallingSlug] = useState(null);
@@ -575,7 +576,7 @@ export default function App() {
     }
   }, [tab]);
 
-  const handleSearchModrinth = async (e) => {
+  const handleSearchModrinth = async (e, type = modrinthType) => {
     e?.preventDefault?.();
     if (!dw?.searchModrinth) {
       showToast('Modrinth qidiruv faqat Desktop Launcher ichida ishlaydi.', 'info');
@@ -583,7 +584,7 @@ export default function App() {
     }
     setModrinthLoading(true);
     try {
-      const res = await dw.searchModrinth({ query: modrinthQuery.trim(), version: selectedVersion });
+      const res = await dw.searchModrinth({ query: modrinthQuery.trim(), version: selectedVersion, type });
       if (res?.ok) {
         setModrinthResults(res.hits || []);
       } else {
@@ -604,6 +605,7 @@ export default function App() {
         slug: mod.slug,
         title: mod.title,
         version: selectedVersion,
+        type: modrinthType,
       });
       if (res?.ok) {
         showToast(`${mod.title} (${res.version}) yuklab olindi!`, 'success');
@@ -1621,13 +1623,30 @@ export default function App() {
 
                 {modsSubTab === 'modrinth' && (
                   <div className="space-y-4">
+                    <div className="flex gap-2">
+                      {[['mod', 'Modlar'], ['resourcepack', 'Resurs paketlar']].map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          disabled={modrinthLoading}
+                          onClick={() => {
+                            setModrinthType(id);
+                            setModrinthResults([]);
+                            handleSearchModrinth(null, id);
+                          }}
+                          className={`rounded-xl px-4 py-2 text-xs font-bold ${modrinthType === id ? 'bg-violet-600 text-white' : 'bg-void-950/75 text-slate-400'}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
                     <form onSubmit={handleSearchModrinth} className="flex gap-2">
                       <div className="relative flex-1">
                         <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                         <input
                           value={modrinthQuery}
                           onChange={(e) => setModrinthQuery(e.target.value)}
-                          placeholder={`Modrinth'dan qidirish (${selectedVersion} • Fabric)...`}
+                          placeholder={`Modrinth'dan qidirish (${selectedVersion})...`}
                           className="w-full rounded-xl bg-void-950/75 py-2.5 pl-10 pr-4 text-sm text-white ring-1 ring-violet-300/20 outline-none focus:ring-violet-400"
                         />
                       </div>
@@ -1689,7 +1708,7 @@ export default function App() {
                   <div className="glass-panel rounded-2xl p-4 space-y-2">
                     <div className="flex items-center justify-between pb-2 border-b border-white/5">
                       <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        ~/.dragonworld-launcher/mods ({installedMods.length} ta)
+                        Modlar va resurs paketlar ({installedMods.length} ta)
                       </span>
                       <button
                         onClick={() => dw?.openGameFolder?.()}

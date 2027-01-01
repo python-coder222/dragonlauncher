@@ -232,8 +232,8 @@ ipcMain.handle('mods:sync', async (_event, payload) => {
 
 ipcMain.handle('mods:search', async (_event, payload) => {
   try {
-    const { query = '', version = '1.21.4' } = payload || {};
-    const hits = await searchModrinth(query, version);
+    const { query = '', version = '1.21.4', type } = payload || {};
+    const hits = await searchModrinth(query, version, type);
     return { ok: true, hits };
   } catch (err) {
     return { ok: false, error: err?.message || 'Modrinth qidiruvda xatolik.' };
@@ -242,10 +242,10 @@ ipcMain.handle('mods:search', async (_event, payload) => {
 
 ipcMain.handle('mods:install', async (_event, payload) => {
   try {
-    const { slug, title, version = '1.21.4' } = payload || {};
+    const { slug, title, version = '1.21.4', type } = payload || {};
     ensureDir(GAME_ROOT);
     const sendLog = (msg) => mainWindow?.webContents.send('minecraft:log', String(msg));
-    const res = await installModrinthMod(GAME_ROOT, slug, version, title, sendLog);
+    const res = await installModrinthMod(GAME_ROOT, slug, version, title, sendLog, type);
     return { ok: true, ...res };
   } catch (err) {
     return { ok: false, error: err?.message || 'Modni yuklab bo\'lmadi.' };

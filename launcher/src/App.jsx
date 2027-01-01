@@ -197,6 +197,10 @@ export default function App() {
   // Auto-update holati
   const [update, setUpdate] = useState({ status: 'idle' });
   const [updateHidden, setUpdateHidden] = useState(false);
+  const [appVersion, setAppVersion] = useState('');
+  useEffect(() => {
+    dw?.getVersion?.().then(setAppVersion);
+  }, []);
 
   useEffect(() => {
     if (!dw?.onUpdateState) return;
@@ -749,7 +753,7 @@ export default function App() {
             Dragon<span className="text-violet-400">Launcher</span>
           </span>
           <span className="rounded-md bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-300 ring-1 ring-violet-400/20">
-            v1.0.0
+            {appVersion && `v${appVersion}`}
           </span>
         </div>
 

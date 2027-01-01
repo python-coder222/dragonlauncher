@@ -56,6 +56,7 @@ public class DragonWorldClient implements ClientModInitializer {
                 }
             }
             HudOverlay.tickMouse(client);
+            DragonUsers.tick();
             // Standart bosh menyuni DragonWorld menyusiga almashtirish
             if (client.currentScreen != null && client.currentScreen.getClass() == TitleScreen.class) {
                 client.setScreen(new DWTitleScreen());

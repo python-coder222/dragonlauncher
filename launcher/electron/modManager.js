@@ -132,6 +132,13 @@ async function syncModrinthMods(gameRoot, mcVersion, hudConfig = {}, onStatus, o
     }
   }
 
+  // O'yin ichida o'chirilgan modlar: sinxronlashdan oldin hammasini tiklaymiz
+  for (const f of fs.readdirSync(modsDir)) {
+    if (f.endsWith('.jar.disabled')) {
+      fs.renameSync(path.join(modsDir, f), path.join(modsDir, f.slice(0, -'.disabled'.length)));
+    }
+  }
+
   const installed = [];
   const skipped = [];
   const failed = [];
@@ -212,6 +219,14 @@ async function syncModrinthMods(gameRoot, mcVersion, hudConfig = {}, onStatus, o
   } else if (fs.existsSync(bundledJar)) {
     fs.copyFileSync(bundledJar, destClientJar);
     installed.push('DragonWorld Client (Right Shift Menu)');
+  }
+
+  const disabledList = path.join(gameRoot, 'config', 'dragonworld-disabled.txt');
+  if (fs.existsSync(disabledList)) {
+    for (const line of fs.readFileSync(disabledList, 'utf8').split(/\r?\n/)) {
+      const jar = path.join(modsDir, path.basename(line.trim()));
+      if (line.trim().endsWith('.jar') && fs.existsSync(jar)) fs.renameSync(jar, `${jar}.disabled`);
+    }
   }
 
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));

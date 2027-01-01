@@ -85,6 +85,7 @@ autoUpdater.on('error', (err) => {
   }
 });
 
+ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('updater:getState', () => updateState);
 ipcMain.handle('updater:download', () => {
   setUpdateState({ ...updateState, status: 'downloading', percent: 0 });

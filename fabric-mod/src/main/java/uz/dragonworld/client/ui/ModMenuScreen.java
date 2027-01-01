@@ -37,6 +37,9 @@ public class ModMenuScreen extends Screen {
         addDrawableChild(new Card(l, y + 72, "Koordinatalar", () -> DragonWorldClient.showCoords,
                 () -> DragonWorldClient.showCoords = !DragonWorldClient.showCoords));
 
+        addDrawableChild(new Card(r, y + 72, "HUD joylash", null,
+                () -> client.setScreen(new HudEditScreen(this))));
+
         addDrawableChild(new Card(px + 6, py + H - 38, "O'rnatilgan modlar", null,
                 () -> client.setScreen(new ModsScreen(this))));
         addDrawableChild(new Card(px + 174, py + H - 38, "Saqlash va yopish", null, this::close));
@@ -79,7 +82,7 @@ public class ModMenuScreen extends Screen {
         private final Runnable action;
 
         Card(int x, int y, String label, BooleanSupplier state, Runnable action) {
-            super(x, y, state == null ? 160 : 150, 30, Text.literal(label));
+            super(x, y, state == null && label.length() > 12 ? 160 : 150, 30, Text.literal(label));
             this.state = state;
             this.action = action;
         }

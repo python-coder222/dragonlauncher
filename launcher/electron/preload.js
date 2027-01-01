@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('dragonworld', {
   saveSkin: (payload) => ipcRenderer.invoke('skin:save', payload),
   loadSkin: (username) => ipcRenderer.invoke('skin:load', username),
   launchMinecraft: (payload) => ipcRenderer.invoke('minecraft:launch', payload),
+  googleAuth: (url) => ipcRenderer.invoke('auth:google', url),
   getVersion: () => ipcRenderer.invoke('app:version'),
   getUpdateState: () => ipcRenderer.invoke('updater:getState'),
   downloadUpdate: () => ipcRenderer.invoke('updater:download'),

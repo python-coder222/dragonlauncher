@@ -182,15 +182,25 @@ export const api = {
   },
 
   logout: async () => {
-    const { data } = await supabase.auth.getUser();
-    if (data?.user?.id) {
-      await supabase
-        .from('profiles')
-        .update({ status: 'offline', current_server: null, current_version: null })
-        .eq('id', data.user.id)
-        .catch(() => {});
+    try {
+      const { data } = await supabase.auth.getUser();
+      if (data?.user?.id) {
+        await supabase
+          .from('profiles')
+          .update({ status: 'offline', current_server: null, current_version: null })
+          .eq('id', data.user.id);
+      }
+    } finally {
+      await supabase.auth.signOut({ scope: 'local' });
     }
-    await supabase.auth.signOut().catch(() => {});
+  },
+
+  googleFinish: async (code) => {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error || !data?.session) throw new Error(error?.message || 'Google orqali kirib bo\'lmadi.');
+    const profile = await ensureUserProfile(data.user);
+    const { access_token, refresh_token, expires_at } = data.session;
+    return { session: { access_token, refresh_token, expires_at }, profile };
   },
 
   claimNickname: async (_token, nickname) => {

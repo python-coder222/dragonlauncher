@@ -409,11 +409,15 @@ export default function App() {
   const handleGoogleLogin = async () => {
     setAuthLoading(true);
     try {
-      const redirectTo = window.location.origin + window.location.pathname;
+      const redirectTo = 'http://127.0.0.1:53682/callback';
       const { url } = await api.googleUrl(redirectTo);
       if (dw?.openExternal) {
-        await dw.openExternal(url);
         showToast('Brauzerda Google akkountingiz bilan kiring.', 'info');
+        const code = await dw.googleAuth(url);
+        const res = await api.googleFinish(code);
+        localStorage.setItem(STORAGE_SESSION, JSON.stringify(res.session));
+        setSession(res.session);
+        setProfile(res.profile);
       } else {
         window.location.href = url;
       }
@@ -480,7 +484,11 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    await api.logout();
+    try {
+      await api.logout();
+    } catch (err) {
+      console.error(err);
+    }
     localStorage.removeItem(STORAGE_SESSION);
     setSession(null);
     setProfile(null);

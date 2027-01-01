@@ -85,6 +85,29 @@ autoUpdater.on('error', (err) => {
   }
 });
 
+let authServer = null;
+ipcMain.handle('auth:google', (_event, url) => new Promise((resolve, reject) => {
+  if (!String(url).startsWith('https://')) return reject(new Error('Noto\'g\'ri havola.'));
+  authServer?.close();
+  const done = () => { clearTimeout(timer); server.close(); };
+  const server = require('node:http').createServer((req, res) => {
+    const u = new URL(req.url, 'http://127.0.0.1');
+    if (u.pathname !== '/callback') { res.writeHead(404); return res.end(); }
+    const code = u.searchParams.get('code');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close' });
+    res.end(code ? '<h2>Tayyor! Launcherga qayting.</h2>' : '<h2>Kirish bekor qilindi.</h2>');
+    done();
+    if (!code) return reject(new Error('Google orqali kirish bekor qilindi.'));
+    mainWindow?.show();
+    mainWindow?.focus();
+    resolve(code);
+  });
+  const timer = setTimeout(() => { server.close(); reject(new Error('Kutish vaqti tugadi.')); }, 180000);
+  server.on('error', (e) => { clearTimeout(timer); reject(e); });
+  server.listen(53682, '127.0.0.1', () => shell.openExternal(url));
+  authServer = server;
+}));
+
 ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('updater:getState', () => updateState);
 ipcMain.handle('updater:download', () => {

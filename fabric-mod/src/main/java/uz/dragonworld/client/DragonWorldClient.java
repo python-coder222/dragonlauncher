@@ -20,7 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class DragonWorldClient implements ClientModInitializer {
-    public static final String MAIN_SERVER_NAME = "§d§lDragon§5§lWorld §7[RASMIY]";
+    public static final String MAIN_SERVER_NAME = "DragonWorld [RASMIY]";
     public static final String MAIN_SERVER_IP = "dragonworld.uz";
 
     public static boolean showFps = true;

@@ -48,7 +48,7 @@ public class DWTitleScreen extends Screen {
         int bob = (int) Math.round(Math.sin(System.currentTimeMillis() / 600.0) * 3);
         Compat.image(ctx, Compat.id("textures/gui/logo.png"),
                 width / 2 - size / 2, height / 2 - 52 - size + bob, size, size);
-        ctx.drawCenteredTextWithShadow(textRenderer, "§d§lDRAGON§5§lWORLD", width / 2, height / 2 - 46, 0xFFFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, "DragonWorld", width / 2, height / 2 - 46, 0xFFFFFFFF);
         ctx.drawTextWithShadow(textRenderer, client.getSession().getUsername(), 8, 12, 0xFFC4B5FD);
     }
 

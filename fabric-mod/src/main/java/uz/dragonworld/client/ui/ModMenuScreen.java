@@ -66,7 +66,7 @@ public class ModMenuScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        ctx.drawCenteredTextWithShadow(textRenderer, "§d§lDragon§5§lWorld §fClient",
+        ctx.drawCenteredTextWithShadow(textRenderer, "DragonWorld Client",
                 width / 2, py + 14, 0xFFFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, "§7Right Shift yoki ESC",
                 width / 2, py + 28, 0xFFFFFFFF);

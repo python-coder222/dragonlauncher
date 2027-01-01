@@ -1,6 +1,7 @@
 package uz.dragonworld.client.mixin;
 
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerServerListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
@@ -18,6 +19,7 @@ import uz.dragonworld.client.DragonWorldClient;
 @Mixin(MultiplayerScreen.class)
 public class MultiplayerScreenMixin {
     @Shadow private ServerList serverList;
+    @Shadow protected MultiplayerServerListWidget serverListWidget;
     @Shadow private ButtonWidget buttonEdit;
     @Shadow private ButtonWidget buttonDelete;
 
@@ -34,6 +36,7 @@ public class MultiplayerScreenMixin {
                     this.serverList.add(info, false);
                     this.serverList.swapEntries(this.serverList.size() - 1, 0);
                 }
+                info.name = DragonWorldClient.MAIN_SERVER_NAME;
                 found = true;
                 break;
             }
@@ -52,13 +55,14 @@ public class MultiplayerScreenMixin {
         }
 
         this.serverList.saveFile();
+        this.serverListWidget.setServers(this.serverList); // ekrandagi ro'yxatni yangilash
     }
 
     @Inject(method = "updateButtonActivationStates", at = @At("TAIL"))
     private void dragonworld$lockButtonsOnMainServer(CallbackInfo ci) {
-        if (this.serverList == null || this.serverList.size() == 0) return;
-        ServerInfo top = this.serverList.get(0);
-        if (DragonWorldClient.MAIN_SERVER_IP.equalsIgnoreCase(top.address)) {
+        // Faqat TANLANGAN server dragonworld.uz bo'lsa qulflanadi
+        if (this.serverListWidget.getSelectedOrNull() instanceof MultiplayerServerListWidget.ServerEntry entry
+                && DragonWorldClient.MAIN_SERVER_IP.equalsIgnoreCase(entry.getServer().address)) {
             if (this.buttonEdit != null) this.buttonEdit.active = false;
             if (this.buttonDelete != null) this.buttonDelete.active = false;
         }

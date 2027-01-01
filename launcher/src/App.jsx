@@ -1849,8 +1849,8 @@ export default function App() {
 
                   <label className="flex items-center justify-between cursor-pointer pt-2 border-t border-white/5">
                     <div>
-                      <div className="text-sm font-bold text-white">O&apos;yin ochilganda launcherni yig&apos;ish</div>
-                      <div className="text-xs text-slate-400">RAM va CPU ni tejash uchun taskbar&apos;ga tushiradi</div>
+                      <div className="text-sm font-bold text-white">O&apos;yin ochilganda launcherni yashirish</div>
+                      <div className="text-xs text-slate-400">O&apos;yin yopilganda launcher qayta ochiladi</div>
                     </div>
                     <input
                       type="checkbox"

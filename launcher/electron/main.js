@@ -286,6 +286,8 @@ ipcMain.handle('minecraft:launch', async (_event, payload) => {
       mainWindow?.webContents.send('minecraft:log', String(msg));
     });
     launcher.on('data', (msg) => {
+      // O'yin ishga tushgach launcher yashiriladi, o'yin yopilsa qaytadi
+      if (minimizeOnLaunch && mainWindow?.isVisible()) mainWindow.hide();
       mainWindow?.webContents.send('minecraft:log', String(msg));
     });
     launcher.on('progress', (e) => {
@@ -293,6 +295,7 @@ ipcMain.handle('minecraft:launch', async (_event, payload) => {
     });
     launcher.on('close', (code) => {
       mcProcess = null;
+      if (minimizeOnLaunch) mainWindow?.show();
       mainWindow?.webContents.send('minecraft:close', { code });
     });
 
@@ -385,9 +388,6 @@ ipcMain.handle('minecraft:launch', async (_event, payload) => {
     };
 
     mcProcess = await launcher.launch(opts);
-    if (minimizeOnLaunch) {
-      mainWindow?.minimize();
-    }
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err?.message || 'Minecraft ishga tushmadi.' };

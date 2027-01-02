@@ -1,3 +1,4 @@
+import { tg } from './tg';
 import { supabase } from './supabaseClient.js';
 
 const SERVER_IP = 'dragonworld.uz';
@@ -7,6 +8,11 @@ const PROFILE_COLS =
   'id, launcher_id, nickname, nickname_locked, role, avatar_url, status, current_server, current_version, last_seen, created_at';
 
 async function ensureUserProfile(authUser, preferredNickname = null) {
+  // 2FA tasdiqlanmaguncha server ma'lumot bermaydi. Funksiya o'rnatilmagan bo'lsa o'tkazib yuboriladi.
+  const mfa = await tg('status').catch(() => null);
+  if (mfa?.linked && !mfa.verified) {
+    return { id: authUser.id, email: authUser.email, nickname: '...', role: 'USER', mfaPending: true };
+  }
   const { data: existing } = await supabase
     .from('profiles')
     .select(PROFILE_COLS)

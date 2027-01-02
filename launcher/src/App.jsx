@@ -1,3 +1,4 @@
+import { AccountSecurity, ForgotPassword, TwoFactorGate } from './components/Security';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from './lib/supabaseClient';
 import {
@@ -926,6 +927,7 @@ export default function App() {
                 {authLoading ? 'Kutilmoqda...' : authMode === 'login' ? 'Kirish' : 'Akkount yaratish'}
               </button>
             </form>
+            {authMode === 'login' && <ForgotPassword email={email} />}
 
             <p className="mt-5 text-center text-[11px] text-slate-500">
               DragonWorld &copy; 2026 &bull; <span className="text-violet-300/80">dragonworld.uz</span>
@@ -1289,6 +1291,7 @@ export default function App() {
 
                   {/* Account Info & Skin Upload Controls */}
                   <div className="space-y-4 md:col-span-3">
+                    <AccountSecurity />
                     <div className="glass-panel rounded-3xl p-6 space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
@@ -2178,6 +2181,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {profile?.mfaPending && <TwoFactorGate onLogout={handleLogout} />}
 
       {/* Auto-update Modal */}
       {update.status !== 'idle' && !updateHidden && (
